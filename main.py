@@ -30,34 +30,30 @@ def janken_play():
     # <input type="radio" id="hand_paper" value="paper" name="hand">
     hand = request.form.get("hand", None)
 
-    # リストの中からランダムに選ぶ
-    cpu = random.choice(["rock", "scissor", "paper"])
+    losing_hands = {"rock": "scissor", "scissor": "paper", "paper": "rock"}
+    is_settai = bool(request.form.get("is_settai"))
+    if is_settai and hand is None:
+        hand = "rock"
 
-    # じゃんけん処理
-    if hand == cpu:
-        result_message = "あいこ"
+    if is_settai and hand in losing_hands:
+        cpu = losing_hands[hand]
     else:
-        if hand == "rock":
-            if cpu == "scissor":
-                result_message = "{}の勝ち".format(name)
-            else:
-                result_message = "{}の負け".format(name)
-        elif hand == "scissor":
-            if cpu == "paper":
-                result_message = "{}の勝ち".format(name)
-            else:
-                result_message = "{}の負け".format(name)
-        elif hand == "paper":
-            if cpu == "rock":
-                result_message = "{}の勝ち".format(name)
-            else:
-                result_message = "{}の負け".format(name)
-        else:
-            result_message = "後出しはダメです。"
+        cpu = random.choice(list(losing_hands))
+
+    is_win = hand in losing_hands and losing_hands[hand] == cpu
+    if hand not in losing_hands:
+        result_message = "後出しはダメです。"
+    elif hand == cpu:
+        result_message = "あいこ"
+    elif is_win:
+        result_message = f"{name}の勝ち"
+    else:
+        result_message = f"{name}の負け"
 
     # 渡したいデータを先に定義しておいてもいいし、テンプレートを先に作っておいても良い
     return render_template('janken_play.html',
                            result_message=result_message,
+                           is_win=is_win,
                            name=name,
                            hand=hand,
                            cpu=cpu)
