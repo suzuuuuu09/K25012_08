@@ -59,6 +59,16 @@ def janken_play():
                            cpu=cpu)
 
 
+@app.route('/uranai')
+def uranai():
+    return render_template('uranai_form.html')
+
+
+@app.route('/uranai/play', methods=["POST"])
+def uranai_play():
+    return render_template('uranai_play.html', message="入力を受け付けました")
+
+
 if __name__ == '__main__':
     # portは適宜書き換えてください
     app.run(port=8888)

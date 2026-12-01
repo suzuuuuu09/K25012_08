@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>今日の占い</title>
+</head>
+<body>
+  <main>
+    <a href="{{ url_for('index') }}">トップへ戻る</a>
+    <h1>今日の占い</h1>
+    <form action="{{ url_for('uranai_play') }}" method="post">
+      <label for="name">名前</label>
+      <input type="text" id="name" name="name" autocomplete="name">
+      <label for="birthday">生年月日</label>
+      <input type="date" id="birthday" name="birthday" autocomplete="bday">
+      <button type="submit">占う</button>
+    </form>
+  </main>
+</body>
+</html>
