@@ -1,0 +1,90 @@
+:root {
+  color-scheme: light;
+  --ink: #1b2340;
+  --sky: #edf0ff;
+  --accent: #384b96;
+  --line: #c5cdec;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  color: var(--ink);
+  background: var(--sky);
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+main {
+  width: min(100%, 30rem);
+  padding: clamp(1.25rem, 6vw, 2.75rem);
+  border-top: 0.4rem solid var(--accent);
+  background: #fff;
+}
+
+h1 {
+  margin-block: 1rem;
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+  font-size: clamp(1.6rem, 5vw, 2.25rem);
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.2em;
+}
+
+form {
+  display: grid;
+  gap: 0.5rem;
+}
+
+label {
+  font-weight: 600;
+}
+
+input,
+button {
+  min-height: 2.75rem;
+  border-radius: 0.3rem;
+  padding: 0.55rem 0.75rem;
+  font: inherit;
+}
+
+input {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid var(--accent);
+  margin-bottom: 0.75rem;
+}
+
+button {
+  border: 0;
+  color: #fff;
+  background: var(--accent);
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.fortune-rating {
+  border-block: 1px solid var(--line);
+  padding-block: 0.35rem;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.fortune-rating strong {
+  margin-inline-start: 0.5rem;
+  font-size: 2.5rem;
+  line-height: 1;
+}
