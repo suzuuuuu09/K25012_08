@@ -40,11 +40,12 @@ def janken_play():
     else:
         cpu = random.choice(list(losing_hands))
 
+    is_win = hand in losing_hands and losing_hands[hand] == cpu
     if hand not in losing_hands:
         result_message = "後出しはダメです。"
     elif hand == cpu:
         result_message = "あいこ"
-    elif losing_hands[hand] == cpu:
+    elif is_win:
         result_message = f"{name}の勝ち"
     else:
         result_message = f"{name}の負け"
@@ -52,6 +53,7 @@ def janken_play():
     # 渡したいデータを先に定義しておいてもいいし、テンプレートを先に作っておいても良い
     return render_template('janken_play.html',
                            result_message=result_message,
+                           is_win=is_win,
                            name=name,
                            hand=hand,
                            cpu=cpu)

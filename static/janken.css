@@ -109,3 +109,7 @@ figure figcaption {
 main h2 {
   text-align: center;
 }
+
+.player-win {
+  color: #b91c1c;
+}
