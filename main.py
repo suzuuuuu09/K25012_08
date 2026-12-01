@@ -1,8 +1,12 @@
+import random
 from datetime import date
-from flask import Flask, request, render_template
-import random # ランダムデータ作成のためのライブラリ
+from secrets import token_urlsafe
+
+from flask import Flask, redirect, render_template, request, session, url_for
 
 app = Flask(__name__)
+# shortcut: 対戦は再起動で終了する。複数プロセスで動かす場合は署名鍵を共有する。
+app.secret_key = token_urlsafe(32)
 
 # 1. プロジェクトのトップ（じゃんけんアプリや、課題のアプリへのリンクを配置するだけ）
 @app.route('/')
@@ -13,26 +17,44 @@ def index():
 # 2. じゃんけんアプリの入力フォーム
 @app.route('/janken')
 def janken():
-    # じゃんけんの入力画面のテンプレートを呼び出し
-    return render_template('janken_form.html')
+    match = session.get("janken_endless") if request.args.get("endless") == "1" else None
+    return render_template('janken_form.html', match=match)
 
 
 # 3. じゃんけんデータ送信先とじゃんけん結果表示画面
 @app.route('/janken/play', methods=["POST"])
 def janken_play():
+    match = None
+    round_token = request.form.get("round_token")
+    if round_token is not None:
+        match = session.get("janken_endless")
+        if match is None:
+            return redirect(url_for("janken"), code=303)
+        if match["finished"] or round_token != match["round_token"]:
+            return redirect(url_for("janken_endless"), code=303)
 
-    # <input type="text" id="your_name" name="name">
-    name = request.form.get("name")
-    if not name:
-        name = "名無しさん"
+        name = match["name"]
+        is_settai = match["is_settai"]
+    else:
+        name = request.form.get("name") or "名無しさん"
+        is_settai = bool(request.form.get("is_settai"))
+        if request.form.get("is_endless"):
+            if len(name) > 100:
+                return render_template(
+                    'janken_form.html', name=name, is_settai=is_settai, is_endless=True,
+                    error="エンドレスモードでは名前を100文字以内にしてください。",
+                ), 400
+            match = {
+                "name": name,
+                "is_settai": is_settai,
+                "wins": 0,
+                "losses": 0,
+                "ties": 0,
+                "finished": False,
+            }
 
-    # <input type="radio" id="hand_rock" value="rock" name="hand">
-    # <input type="radio" id="hand_scissor" value="scissor" name="hand">
-    # <input type="radio" id="hand_paper" value="paper" name="hand">
-    hand = request.form.get("hand", None)
-
+    hand = request.form.get("hand")
     losing_hands = {"rock": "scissor", "scissor": "paper", "paper": "rock"}
-    is_settai = bool(request.form.get("is_settai"))
     if is_settai and hand is None:
         hand = "rock"
 
@@ -41,23 +63,50 @@ def janken_play():
     else:
         cpu = random.choice(list(losing_hands))
 
-    is_win = hand in losing_hands and losing_hands[hand] == cpu
     if hand not in losing_hands:
+        outcome = None
         result_message = "後出しはダメです。"
     elif hand == cpu:
+        outcome = "ties"
         result_message = "あいこ"
-    elif is_win:
+    elif losing_hands[hand] == cpu:
+        outcome = "wins"
         result_message = f"{name}の勝ち"
     else:
+        outcome = "losses"
         result_message = f"{name}の負け"
 
-    # 渡したいデータを先に定義しておいてもいいし、テンプレートを先に作っておいても良い
-    return render_template('janken_play.html',
-                           result_message=result_message,
-                           is_win=is_win,
-                           name=name,
-                           hand=hand,
-                           cpu=cpu)
+    result = {
+        "result_message": result_message,
+        "is_win": outcome == "wins",
+        "name": name,
+        "hand": hand,
+        "cpu": cpu,
+    }
+    if match is None:
+        return render_template('janken_play.html', **result)
+
+    if outcome is not None:
+        match[outcome] += 1
+    match["result"] = result
+    match["round_token"] = token_urlsafe(16)
+    session["janken_endless"] = match
+    return redirect(url_for("janken_endless"), code=303)
+
+
+@app.route('/janken/endless', methods=["GET", "POST"])
+def janken_endless():
+    match = session.get("janken_endless")
+    if match is None:
+        return redirect(url_for("janken"))
+
+    if request.method == "POST":
+        if request.form.get("round_token") == match["round_token"]:
+            match["finished"] = True
+            session["janken_endless"] = match
+        return redirect(url_for("janken_endless"), code=303)
+
+    return render_template('janken_play.html', match=match, **match["result"])
 
 
 @app.route('/uranai')

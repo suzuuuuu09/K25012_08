@@ -41,9 +41,19 @@ input {
   margin: 0 0.5rem;
 }
 
-label[for="is_settai"] {
-  font-size: 0.6rem;
-  margin: 0 0.25em;
+.janken-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.9rem;
+  margin-top: 0.6rem;
+}
+
+.janken-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  cursor: pointer;
 }
 
 fieldset {
@@ -112,4 +122,32 @@ main h2 {
 
 .player-win {
   color: #b91c1c;
+}
+
+.endless-status {
+  margin-block: 0.6rem;
+  text-align: center;
+}
+
+.endless-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.endless-actions form {
+  flex: 1;
+}
+
+.endless-actions button {
+  padding: 0.4rem 0.6rem;
+  border: 1px solid #003973;
+  border-radius: 0.3rem;
+  color: #003973;
+  background: #fff;
+  cursor: pointer;
+}
+
+.endless-actions .primary-action {
+  color: #fff;
+  background: #003973;
 }

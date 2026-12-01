@@ -10,12 +10,29 @@
   <main>
     <h1>じゃんけんゲーム</h1>
     <form action="/janken/play" method="POST">
+      {% if match and not match.finished %}
+      <input type="hidden" name="round_token" value="{{ match.round_token }}">
+      <p class="endless-status">{{ match.name }}{% if match.is_settai %}（接待モード）{% endif %}</p>
+      <p class="endless-status">{{ match.wins }}勝・{{ match.losses }}敗・あいこ{{ match.ties }}回</p>
+      {% else %}
       <p class="name_input">
         <label for="your_name">名前: </label>
-        <input type="text" id="your_name" name="name">
-        <input type="checkbox" id="is_settai" name="is_settai">
-        <label for="is_settai">接待モード</label>
+        <input type="text" id="your_name" name="name" value="{{ match.name if match else name|default('') }}">
       </p>
+      <div class="janken-options">
+        <label for="is_settai">
+          <input type="checkbox" id="is_settai" name="is_settai"{% if (match and match.is_settai) or is_settai %} checked{% endif %}>
+          接待モード
+        </label>
+        <label for="is_endless">
+          <input type="checkbox" id="is_endless" name="is_endless"{% if match or is_endless %} checked{% endif %}>
+          エンドレスモード
+        </label>
+      </div>
+      {% if error %}
+      <p role="alert">{{ error }}</p>
+      {% endif %}
+      {% endif %}
       <fieldset id="janken_hand">
         <input type="radio" id="hand_rock" value="rock" name="hand">
         <label for="hand_rock"><img src="{{ url_for('static', filename='janken_gu.png') }}" alt="Rock" width="150"></label>

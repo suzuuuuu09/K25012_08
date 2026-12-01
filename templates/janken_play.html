@@ -8,7 +8,8 @@
 </head>
 <body>
   <main>
-    <h1>ぽん！</h1>
+    <h1>{{ "対戦終了" if match and match.finished else "ぽん！" }}</h1>
+    {% if not (match and match.finished) %}
     <section>
       <figure>
         {% if hand == "rock" %}
@@ -40,7 +41,27 @@
       </figure>
     </section>
     <h2{% if is_win %} class="player-win"{% endif %}>{{ result_message }}</h2>
+    {% endif %}
+    {% if match %}
+    <p class="endless-status">
+      {{ "最終成績" if match.finished else "途中成績" }}
+      {{ match.wins }}勝・{{ match.losses }}敗・あいこ{{ match.ties }}回
+    </p>
+    <div class="endless-actions">
+      {% if not match.finished %}
+      <form action="{{ url_for('janken_endless') }}" method="post">
+        <input type="hidden" name="round_token" value="{{ match.round_token }}">
+        <button type="submit">終了</button>
+      </form>
+      {% endif %}
+      <form action="{{ url_for('janken') }}" method="get">
+        <input type="hidden" name="endless" value="1">
+        <button class="primary-action" type="submit">{{ "もう一度対戦" if match.finished else "次の対戦" }}</button>
+      </form>
+    </div>
+    {% else %}
     <button type="button" onclick="window.history.back(); return false;">戻る</button>
+    {% endif %}
   </main>
 </body>
 </html>
