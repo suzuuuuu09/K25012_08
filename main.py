@@ -1,3 +1,4 @@
+from datetime import date
 from flask import Flask, request, render_template
 import random # ランダムデータ作成のためのライブラリ
 
@@ -57,6 +58,37 @@ def janken_play():
                            name=name,
                            hand=hand,
                            cpu=cpu)
+
+
+@app.route('/uranai')
+def uranai():
+    return render_template('uranai_form.html')
+
+
+@app.route('/uranai/play', methods=["POST"])
+def uranai_play():
+    name = request.form.get("name", "")
+    try:
+        birthday = date.fromisoformat(request.form.get("birthday", ""))
+    except ValueError:
+        birthday = None
+
+    if birthday is None or not name.strip():
+        return render_template('uranai_play.html', score=1, message="入力不備で占えませんでした")
+
+    today_number = int(date.today().strftime("%Y%m%d"))
+    birthday_number = int(birthday.strftime("%Y%m%d"))
+    index = abs(today_number - birthday_number) * len(name) % 5
+    score = [5, 1, 3, 2, 4][index]
+
+    messages = {
+        5: "いつもより良いことが起きます。良かったですね。",
+        4: "少し良いことが起きます。でもあまり調子に乗らないように。",
+        3: "可もなく不可もなく。刺激が無くて退屈な一日になりそうです。",
+        2: "あまり良くないです。こんな占いをしてるから当然の結果です。",
+        1: "今日は良くないことが起きます。周りの人を巻き込まないように家から出ないようにしましょう。",
+    }
+    return render_template('uranai_play.html', score=score, message=messages[score])
 
 
 if __name__ == '__main__':
